@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+    <!-- Simple system-like font -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <div id="budgetModal" class="modal">
+        <div class="modal-content">
+            <h2>Initial Balance</h2>
+            <div class="form-group">
+                <label>Set your starting balance</label>
+                <div class="input-wrapper">
+                    <span>₹</span>
+                    <input type="number" id="budgetInput" placeholder="0.00" step="0.01">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="cancelBudgetBtn" class="btn btn-secondary">Cancel</button>
+                <button id="saveBudgetBtn" class="btn btn-primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2 class="text-gradient">Expense Tracker</h2>
+                <button id="closeSidebarBtn" class="mobile-close"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-link active" data-target="homeView">Home</a>
+                <a href="#" class="nav-link" data-target="expensesView">Add Expense</a>
+                <a href="#" class="nav-link" data-target="historyView">History</a>
+                <a href="#" class="nav-link" data-target="categoriesView">Categories</a>
+            </nav>
+        </aside>
+
+        <!-- Main -->
+        <main class="main">
+            <header class="header">
+                <div class="header-left">
+                    <button id="menuBtn" class="menu-btn"><i class="fa-solid fa-bars"></i></button>
+                    <div class="date-display" id="headerDateFull">Loading...</div>
+                </div>
+                <div class="header-right">
+                    <div class="balance-display">
+                        <span>Balance: </span>
+                        <strong id="headerBalance">₹0.00</strong>
+                        <button id="editBudgetBtn" class="icon-btn" title="Edit Balance"><i
+                                class="fa-solid fa-pen"></i></button>
+                    </div>
+                </div>
+            </header>
+
+            <div class="content">
+                <!-- HOME -->
+                <section id="homeView" class="view active">
+                    <div class="view-header">
+                        <h2>Dashboard</h2>
+                        <div class="month-controls">
+                            <button id="prevMonth" class="icon-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                            <span id="currentMonthDisplay">This Month</span>
+                            <button id="nextMonth" class="icon-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <span class="stat-label">Today's Expense</span>
+                            <h3 id="todayExpense" class="stat-value">₹0.00</h3>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Monthly Total</span>
+                            <h3 id="monthExpense" class="stat-value">₹0.00</h3>
+                        </div>
+                        <div class="stat-card">
+                            <span class="stat-label">Highest Spend Category</span>
+                            <h3 id="highestCategory" class="stat-value">None</h3>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-columns">
+                        <div class="panel">
+                            <h3>Expense Distribution</h3>
+                            <div class="chart-wrapper">
+                                <canvas id="expenseChart" width="250" height="250"></canvas>
+                                <div id="chartEmptyState" class="empty-text">No data for this month</div>
+                            </div>
+                            <div id="chartLegend" class="legend"></div>
+                        </div>
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h3>Recent Expenses</h3>
+                                <button class="link-btn view-all-btn">View All</button>
+                            </div>
+                            <div id="homeRecentList" class="recent-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ADD EXPENSE -->
+                <section id="expensesView" class="view">
+                    <div class="view-header">
+                        <h2>Add Expense</h2>
+                    </div>
+                    <div class="expense-view-grid">
+                        <div class="panel max-w-lg">
+                            <form id="expenseForm" class="form">
+                                <div class="form-group">
+                                    <label>Amount</label>
+                                    <div class="input-wrapper">
+                                        <span>₹</span>
+                                        <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Category</label>
+                                    <select id="category" required>
+                                        <option value="" disabled selected>Select category</option>
+                                        <option value="Food">Food</option>
+                                        <option value="Bills">Bills</option>
+                                        <option value="Travel">Travel</option>
+                                        <option value="Shopping">Shopping</option>
+                                        <option value="Others">Others</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Date</label>
+                                    <input type="date" id="date" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>Description</label>
+                                    <input type="text" id="description" placeholder="Brief description">
+                                </div>
+                                <button type="submit" class="btn btn-primary w-full">Save Expense</button>
+                             </form>
+                        </div>
+
+                        <!-- NEW RIGHT SIDE CONTENT -->
+                        <div class="expense-side">
+                            <div class="panel tips-panel bg-gradient">
+                                <div class="tips-icon">
+                                    <i class="fa-regular fa-lightbulb"></i>
+                                </div>
+                                <h3>Smart Saving Tips</h3>
+                                <ul class="tips-list">
+                                    <li><i class="fa-solid fa-circle-check"></i> <span><strong>Track
+                                                Everything:</strong> Small daily expenses can add up quickly over a
+                                            month.</span></li>
+                                    <li><i class="fa-solid fa-circle-check"></i> <span><strong>Set a Budget:</strong>
+                                            Allocate defined amounts for categories like 'Food' or 'Shopping'.</span>
+                                    </li>
+                                    <li><i class="fa-solid fa-circle-check"></i> <span><strong>Needs vs. Wants:</strong>
+                                            Ask yourself if a purchase is essential before buying.</span></li>
+                                </ul>
+                            </div>
+
+                            <div class="panel illustration-panel">
+                                <div class="illustration-content">
+                                    <i class="fa-solid fa-wallet text-gradient"></i>
+                                    <h4>Keep your finances in check</h4>
+                                    <p class="text-muted text-sm" style="margin-top: 5px;">A clear view of your expenses
+                                        helps you achieve your financial goals faster.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- HISTORY -->
+                <section id="historyView" class="view">
+                    <div class="view-header">
+                        <h2>Expense History</h2>
+                    </div>
+                    <div class="panel">
+                        <div class="filters">
+                            <input type="text" id="searchDesc" placeholder="Search..." class="filter-input">
+                            <input type="month" id="filterDate" class="filter-input">
+                            <select id="filterCategory" class="filter-input">
+                                <option value="All">All Categories</option>
+                                <option value="Food">Food</option>
+                                <option value="Bills">Bills</option>
+                                <option value="Travel">Travel</option>
+                                <option value="Shopping">Shopping</option>
+                                <option value="Others">Others</option>
+                            </select>
+                            <button id="clearFiltersBtn" class="btn btn-secondary">Clear</button>
+                        </div>
+
+                        <div class="table-responsive">
+                            <table class="table" id="expenseTable">
+                                <thead>
+                                    <tr>
+                                        <th>Date</th>
+                                        <th>Description</th>
+                                        <th>Category</th>
+                                        <th>Amount</th>
+                                        <th></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="historyTableBody"></tbody>
+                            </table>
+                            <div id="historyEmptyState" class="empty-text hidden">No expenses found</div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- CATEGORIES -->
+                <section id="categoriesView" class="view">
+                    <div class="view-header">
+                        <h2>Categories</h2>
+                    </div>
+                    <div id="categoryBreakdownList" class="category-grid">
+                        <!-- Populated dynamically -->
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast" class="toast hidden">Saved successfully</div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
